@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2F4858" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon-192.png" />
+  <title>LeiteFácil Simples</title>
+  <style>
+    :root {
+      --bg: #F4F7F9;
+      --card: #FFFFFF;
+      --primary: #2F4858;
+      --accent: #2D6A4F;
+      --accent-soft: #D8F3DC;
+      --warn-bg: #FFF3CD;
+      --warn-txt: #664D03;
+      --danger-bg: #F8D7DA;
+      --danger-txt: #842029;
+      --text: #1F2937;
+      --muted: #5B6770;
+      --border: #DCE3E8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    }
+    header h1 { margin: 0; font-size: 1.1rem; font-weight: 700; }
+    header small { display: block; font-size: 0.75rem; opacity: 0.85; }
+    .btn {
+      border: 0;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-add { background: #52B788; color: #081C15; white-space: nowrap; }
+    .btn-primary { background: var(--primary); color: #fff; width: 100%; padding: 13px; }
+    .btn-secondary { background: #E9EEF2; color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger-txt); padding: 6px 10px; font-size: 0.82rem; }
+    main { max-width: 680px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; color: var(--primary); }
+    label { display: block; font-size: 0.86rem; font-weight: 600; margin: 8px 0 4px; color: var(--muted); }
+    input, select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .badge {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .b-ins { background: var(--accent-soft); color: var(--accent); }
+    .b-prot { background: var(--warn-bg); color: var(--warn-txt); }
+    .b-cio { background: #E0E7FF; color: #1E3A8A; }
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi { background: var(--bg); border-radius: 12px; padding: 12px; border: 1px solid var(--border); }
+    .kpi strong { display: block; font-size: 1.35rem; color: var(--primary); }
+    .kpi span { font-size: 0.8rem; color: var(--muted); }
+    .actions-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 20;
+    }
+    nav button {
+      border: 0;
+      background: transparent;
+      padding: 10px 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    nav button.active { color: var(--primary); background: #EDF2F7; }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 40;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 16px;
+      padding: 18px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .empty { color: var(--muted); font-size: 0.9rem; padding: 8px 0; }
+    .hint { font-size: 0.82rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>LeiteFácil Simples</h1>
+      <small id="cowCountLabel">0 vacas cadastradas</small>
+    </div>
+    <button class="btn btn-add" type="button" onclick="openCowModal()">+ Nova Vaca</button>
+  </header>
+
+  <main>
+    <section id="tab-leite" class="tab-panel">
+      <div class="card">
+        <h2>Registrar Leite do Dia (por vaca)</h2>
+        <form id="formLeite" onsubmit="saveMilk(event)">
+          <label for="leiteCow">Vaca</label>
+          <select id="leiteCow" required></select>
+          <div class="row">
+            <div>
+              <label for="leiteDate">Data</label>
+              <input type="date" id="leiteDate" required />
+            </div>
+            <div>
+              <label for="leiteLitros">Litros (L)</label>
+              <input type="number" id="leiteLitros" step="0.1" min="0" placeholder="Ex: 18.5" required />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" type="submit">Salvar Leite</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Registros de Leite</h2>
+        <div id="listaLeite"></div>
+      </div>
+    </section>
+
+    <section id="tab-racao" class="tab-panel" hidden>
+      <div class="card">
+        <h2>Ração Fornecida (por vaca)</h2>
+        <form id="formRacao" onsubmit="saveFeed(event)">
+          <label for="racaoCow">Vaca</label>
+          <select id="racaoCow" required></select>
+          <label for="racaoKg">Quantidade de ração (kg)</label>
+          <input type="number" id="racaoKg" step="0.1" min="0" placeholder="Ex: 4.5" required />
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" type="submit">Salvar Ração</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Histórico de Ração</h2>
+        <div id="listaRacao"></div>
+      </div>
+    </section>
+
+    <section id="tab-repro" class="tab-panel" hidden>
+      <div class="card">
+        <h2>Situação Reprodutiva</h2>
+        <form id="formRepro" onsubmit="saveRepro(event)">
+          <label for="reproCow">Vaca</label>
+          <select id="reproCow" required></select>
+          <div class="row">
+            <div>
+              <label for="reproStatus">Situação</label>
+              <select id="reproStatus" required>
+                <option value="Inseminada">Inseminada</option>
+                <option value="Protocolo iniciado">Protocolo iniciado</option>
+                <option value="Manifestação de cio">Manifestação de cio</option>
+              </select>
+            </div>
+            <div>
+              <label for="reproDate">Data</label>
+              <input type="date" id="reproDate" required />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" type="submit">Salvar Situação</button>
+          </div>
+        </form>
+        <p class="hint">Quando marcada como <strong>Inseminada</strong>, calcula previsão de parto (+280 dias) e secagem (-60 dias).</p>
+      </div>
+      <div class="card">
+        <h2>Acompanhamento Reprodutivo</h2>
+        <div id="listaRepro"></div>
+      </div>
+    </section>
+
+    <section id="tab-gastos" class="tab-panel" hidden>
+      <div class="card">
+        <h2>Lançar Gasto</h2>
+        <form id="formGasto" onsubmit="saveExpense(event)">
+          <label for="gastoDesc">Descrição</label>
+          <input type="text" id="gastoDesc" placeholder="Ex: Mineral, vacina, energia" required />
+          <div class="row">
+            <div>
+              <label for="gastoValor">Valor (R$)</label>
+              <input type="number" id="gastoValor" step="0.01" min="0" placeholder="0,00" required />
+            </div>
+            <div>
+              <label for="gastoDate">Data</label>
+              <input type="date" id="gastoDate" required />
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary" type="submit">Salvar Gasto</button>
+          </div>
+        </form>
+      </div>
+      <div class="card">
+        <h2>Gastos Registrados</h2>
+        <div id="listaGastos"></div>
+      </div>
+    </section>
+
+    <section id="tab-resumo" class="tab-panel" hidden>
+      <div class="card">
+        <h2>Resumo do Rebanho</h2>
+        <div class="kpis">
+          <div class="kpi"><strong id="kpiLeite">0,0 L</strong><span>Leite registrado</span></div>
+          <div class="kpi"><strong id="kpiRacao">0,0 kg</strong><span>Ração fornecida</span></div>
+          <div class="kpi"><strong id="kpiInsem">0</strong><span>Inseminadas</span></div>
+          <div class="kpi"><strong id="kpiGastos">R$ 0,00</strong><span>Total de gastos</span></div>
+        </div>
+        <div class="actions-grid">
+          <button class="btn btn-secondary" type="button" onclick="loadSamples()">Carregar Exemplos</button>
+          <button class="btn btn-secondary" type="button" onclick="exportBackup()">Exportar JSON</button>
+          <label class="btn btn-secondary" style="margin:0;text-align:center;cursor:pointer;">
+            Importar JSON
+            <input type="file" accept="application/json" style="display:none" onchange="importBackup(event)" />
+          </label>
+          <button class="btn btn-danger" type="button" style="padding:10px" onclick="clearAll()">Limpar Tudo</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Vacas Cadastradas</h2>
+        <div id="listaVacas"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button type="button" class="active" data-tab="leite" onclick="switchTab('leite', this)">Leite</button>
+    <button type="button" data-tab="racao" onclick="switchTab('racao', this)">Ração</button>
+    <button type="button" data-tab="repro" onclick="switchTab('repro', this)">Repro</button>
+    <button type="button" data-tab="gastos" onclick="switchTab('gastos', this)">Gastos</button>
+    <button type="button" data-tab="resumo" onclick="switchTab('resumo', this)">Resumo</button>
+  </nav>
+
+  <div id="cowModal" class="modal-backdrop" onclick="if(event.target===this)closeCowModal()">
+    <div class="modal">
+      <h2 style="margin:0 0 10px;color:var(--primary)">Cadastrar Vaca</h2>
+      <form onsubmit="addCow(event)">
+        <label for="cowName">Nome ou Brinco</label>
+        <input type="text" id="cowName" placeholder="Ex: Mimosa ou 104" required />
+        <div class="row" style="margin-top:14px;">
+          <button type="button" class="btn btn-secondary" onclick="closeCowModal()">Cancelar</button>
+          <button type="submit" class="btn btn-add">Adicionar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "leitefacil_simples_v1";
+    const todayStr = () => new Date().toISOString().slice(0, 10);
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { cows: [], milk: [], feed: [], repro: [], expenses: [] };
+    }
+
+    let state = loadState();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    function setDefaultDates() {
+      const t = todayStr();
+      ["leiteDate", "reproDate", "gastoDate"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && !el.value) el.value = t;
+      });
+    }
+
+    function openCowModal() {
+      document.getElementById("cowModal").classList.add("open");
+      setTimeout(() => document.getElementById("cowName").focus(), 50);
+    }
+
+    function closeCowModal() {
+      document.getElementById("cowModal").classList.remove("open");
+      document.getElementById("cowName").value = "";
+    }
+
+    function addCow(e) {
+      e.preventDefault();
+      const name = document.getElementById("cowName").value.trim();
+      if (!name) return;
+      state.cows.push({ id: "cow_" + Date.now(), name });
+      closeCowModal();
+      saveState();
+    }
+
+    function removeCow(id) {
+      state.cows = state.cows.filter(c => c.id !== id);
+      saveState();
+    }
+
+    function cowNameById(id) {
+      const c = state.cows.find(x => x.id === id);
+      return c ? c.name : "Vaca removida";
+    }
+
+    function addDays(dateStr, days) {
+      const d = new Date(dateStr + "T12:00:00");
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function saveMilk(e) {
+      e.preventDefault();
+      const cowId = document.getElementById("leiteCow").value;
+      const date = document.getElementById("leiteDate").value;
+      const liters = parseFloat(document.getElementById("leiteLitros").value);
+      if (!cowId || isNaN(liters)) return;
+      state.milk.unshift({ id: Date.now(), cowId, date, liters });
+      document.getElementById("leiteLitros").value = "";
+      saveState();
+    }
+
+    function saveFeed(e) {
+      e.preventDefault();
+      const cowId = document.getElementById("racaoCow").value;
+      const kg = parseFloat(document.getElementById("racaoKg").value);
+      if (!cowId || isNaN(kg)) return;
+      state.feed.unshift({ id: Date.now(), cowId, date: todayStr(), kg });
+      document.getElementById("racaoKg").value = "";
+      saveState();
+    }
+
+    function saveRepro(e) {
+      e.preventDefault();
+      const cowId = document.getElementById("reproCow").value;
+      const status = document.getElementById("reproStatus").value;
+      const date = document.getElementById("reproDate").value;
+      if (!cowId) return;
+      const birthForecast = status === "Inseminada" ? addDays(date, 280) : null;
+      const dryForecast = status === "Inseminada" ? addDays(date, 220) : null;
+      state.repro.unshift({ id: Date.now(), cowId, status, date, birthForecast, dryForecast });
+      saveState();
+    }
+
+    function saveExpense(e) {
+      e.preventDefault();
+      const desc = document.getElementById("gastoDesc").value.trim();
+      const amount = parseFloat(document.getElementById("gastoValor").value);
+      const date = document.getElementById("gastoDate").value;
+      if (!desc || isNaN(amount)) return;
+      state.expenses.unshift({ id: Date.now(), desc, amount, date });
+      document.getElementById("gastoDesc").value = "";
+      document.getElementById("gastoValor").value = "";
+      saveState();
+    }
+
+    function deleteEntry(collection, id) {
+      state[collection] = state[collection].filter(x => x.id !== id);
+      saveState();
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.hidden = true);
+      document.getElementById("tab-" + tab).hidden = false;
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      if (btn) btn.classList.add("active");
+    }
+
+    function loadSamples() {
+      const t = todayStr();
+      state = {
+        cows: [
+          { id: "c1", name: "Mimosa" },
+          { id: "c2", name: "Estrela" },
+          { id: "c3", name: "Brinco 108" }
+        ],
+        milk: [
+          { id: 1, cowId: "c1", date: t, liters: 21.5 },
+          { id: 2, cowId: "c2", date: t, liters: 16.0 }
+        ],
+        feed: [
+          { id: 3, cowId: "c1", date: t, kg: 5.5 },
+          { id: 4, cowId: "c2", date: t, kg: 3.5 }
+        ],
+        repro: [
+          { id: 5, cowId: "c1", status: "Inseminada", date: t, birthForecast: addDays(t, 280), dryForecast: addDays(t, 220) },
+          { id: 6, cowId: "c3", status: "Protocolo iniciado", date: t, birthForecast: null, dryForecast: null }
+        ],
+        expenses: [
+          { id: 7, desc: "Sal mineral", amount: 240.0, date: t }
+        ]
+      };
+      saveState();
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "leitefacil-backup-" + todayStr() + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (parsed && Array.isArray(parsed.cows)) {
+            state = {
+              cows: parsed.cows || [],
+              milk: parsed.milk || [],
+              feed: parsed.feed || [],
+              repro: parsed.repro || [],
+              expenses: parsed.expenses || []
+            };
+            saveState();
+          }
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    }
+
+    function clearAll() {
+      if (!confirm("Apagar todos os registros deste aparelho?")) return;
+      state = { cows: [], milk: [], feed: [], repro: [], expenses: [] };
+      saveState();
+    }
+
+    function renderAll() {
+      document.getElementById("cowCountLabel").textContent =
+        state.cows.length + (state.cows.length === 1 ? " vaca cadastrada" : " vacas cadastradas");
+
+      const selects = ["leiteCow", "racaoCow", "reproCow"];
+      selects.forEach(id => {
+        const sel = document.getElementById(id);
+        const prev = sel.value;
+        sel.innerHTML = state.cows.length
+          ? state.cows.map(c => `<option value="${c.id}">${c.name}</option>`).join("")
+          : `<option value="">Cadastre uma vaca em "+ Nova Vaca"</option>`;
+        if (state.cows.some(c => c.id === prev)) sel.value = prev;
+      });
+
+      document.getElementById("listaLeite").innerHTML = state.milk.length
+        ? state.milk.map(m => `
+            <div class="list-item">
+              <div><strong>${cowNameById(m.cowId)}</strong><br><small>${m.date} • ${m.liters.toFixed(1)} L</small></div>
+              <button class="btn btn-danger" onclick="deleteEntry('milk', ${m.id})">Excluir</button>
+            </div>`).join("")
+        : `<p class="empty">Nenhum lançamento de leite ainda.</p>`;
+
+      document.getElementById("listaRacao").innerHTML = state.feed.length
+        ? state.feed.map(f => `
+            <div class="list-item">
+              <div><strong>${cowNameById(f.cowId)}</strong><br><small>${f.kg.toFixed(1)} kg</small></div>
+              <button class="btn btn-danger" onclick="deleteEntry('feed', ${f.id})">Excluir</button>
+            </div>`).join("")
+        : `<p class="empty">Nenhum registro de ração ainda.</p>`;
+
+      document.getElementById("listaRepro").innerHTML = state.repro.length
+        ? state.repro.map(r => {
+            const cls = r.status === "Inseminada" ? "b-ins" : (r.status === "Protocolo iniciado" ? "b-prot" : "b-cio");
+            const extra = r.birthForecast ? `<br><small>Parto: ${r.birthForecast} • Secagem: ${r.dryForecast}</small>` : "";
+            return `
+              <div class="list-item">
+                <div><strong>${cowNameById(r.cowId)}</strong> <span class="badge ${cls}">${r.status}</span><br><small>${r.date}</small>${extra}</div>
+                <button class="btn btn-danger" onclick="deleteEntry('repro', ${r.id})">Excluir</button>
+              </div>`;
+          }).join("")
+        : `<p class="empty">Nenhum registro reprodutivo ainda.</p>`;
+
+      document.getElementById("listaGastos").innerHTML = state.expenses.length
+        ? state.expenses.map(g => `
+            <div class="list-item">
+              <div><strong>${g.desc}</strong><br><small>${g.date} • R$ ${g.amount.toFixed(2)}</small></div>
+              <button class="btn btn-danger" onclick="deleteEntry('expenses', ${g.id})">Excluir</button>
+            </div>`).join("")
+        : `<p class="empty">Nenhum gasto registrado ainda.</p>`;
+
+      document.getElementById("listaVacas").innerHTML = state.cows.length
+        ? state.cows.map(c => `
+            <div class="list-item">
+              <strong>${c.name}</strong>
+              <button class="btn btn-danger" onclick="removeCow('${c.id}')">Remover</button>
+            </div>`).join("")
+        : `<p class="empty">Nenhuma vaca cadastrada.</p>`;
+
+      const sumMilk = state.milk.reduce((a, b) => a + b.liters, 0);
+      const sumFeed = state.feed.reduce((a, b) => a + b.kg, 0);
+      const sumExp = state.expenses.reduce((a, b) => a + b.amount, 0);
+      const countIns = state.repro.filter(r => r.status === "Inseminada").length;
+
+      document.getElementById("kpiLeite").textContent = sumMilk.toFixed(1).replace(".", ",") + " L";
+      document.getElementById("kpiRacao").textContent = sumFeed.toFixed(1).replace(".", ",") + " kg";
+      document.getElementById("kpiInsem").textContent = String(countIns);
+      document.getElementById("kpiGastos").textContent = "R$ " + sumExp.toFixed(2).replace(".", ",");
+    }
+
+    setDefaultDates();
+    renderAll();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
